@@ -1,0 +1,63 @@
+# ZPanxcz configuration - compiled by zpanxczd into run/config.bin.
+#
+# DEFAULT POLICY IS DENY-ALL.
+# No app process sees Zygisk (no payload mapping, no module libs, no LSPosed,
+# no extra mount, restored libandroid_runtime text) until it is listed below.
+#
+# Only processes you list here - or that you intentionally expose through a
+# wildcard - can observe Zygisk. Banking apps, Play Integrity checkers, games
+# and every other package stay completely clean by default.
+
+[general]
+# Let system_server load Zygisk modules / LSPosed (needed by many LSPosed setups).
+allow_system_server = false
+# Allow explicitly listed system uids (uid < 10000). Off by default.
+allow_system_uid = false
+# Mount an empty tmpfs over /data/adb inside the evicted processes' mount
+# namespace (hides root-manager traces; costs one visible tmpfs entry in
+# mountinfo). Set to false if you prefer stock /data/adb visibility.
+hide_data_adb = true
+
+# ---------------------------------------------------------------------------
+# [[allow]] blocks. keys: package, process, uid, flags
+#   package  - package name; also matches all "package:suffix" processes
+#   process  - exact process name (e.g. "com.example.app:remote")
+#   uid      - numeric uid; "package"/"process" stay uid-agnostic unless you
+#              put both package and uid in the same block
+#   flags    - subset of: "modules", "lsposed", "api", "system", "deny"
+#              "deny" always wins over every other matching block (use it to
+#              carve exceptions out of a wildcard).
+# Blocks are OR-ed together.
+# ---------------------------------------------------------------------------
+
+# Example: a normal app that uses Zygisk modules and/or LSPosed
+# [[allow]]
+# package = "com.example.myapp"
+# flags = ["modules", "lsposed"]
+
+# Example: bind an allow entry to a specific uid (shared-uid abuse protection)
+# [[allow]]
+# package = "com.example.myapp"
+# uid = 10123
+# flags = ["modules", "lsposed"]
+
+# Example: LSPosed scope for one specific process only
+# [[allow]]
+# process = "com.example.myapp:remote"
+# flags = ["lsposed"]
+
+# Example: explicit deny carved out of a wildcard
+# [[allow]]
+# package = "com.bank.app"
+# flags = ["deny"]
+
+# Example: opt-in wildcard (everything except denied entries sees Zygisk).
+# This sacrifices the default deny-all guarantee - use only if required.
+# [[allow]]
+# package = "*"
+# flags = ["modules", "lsposed"]
+
+# Example: Zygisk module / LSPosed for system_server
+# [[allow]]
+# package = "system_server"
+# flags = ["modules", "lsposed", "system"]

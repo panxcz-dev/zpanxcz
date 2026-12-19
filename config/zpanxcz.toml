@@ -1,0 +1,14 @@
+# Reference ZPanxcz configuration (same format as module/config.toml.default).
+# See docs/CONFIG.md for the full key reference.
+[general]
+allow_system_server = false
+allow_system_uid = false
+hide_data_adb = true
+
+# [[allow]]
+# package = "com.example.myapp"
+# flags = ["modules", "lsposed"]
+
+# [[allow]]
+# package = "com.bank.app"
+# flags = ["deny"]

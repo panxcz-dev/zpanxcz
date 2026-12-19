@@ -1,0 +1,6 @@
+id=zpanxcz
+name=ZPanxcz
+version=v0.1.0
+versionCode=1
+author=ZPanxcz
+description=Transparent Zygisk remake. Allowlist-only process specialization: non-target processes are specialized and erased before any app code runs. Works alongside Magisk, KernelSU and APatch.

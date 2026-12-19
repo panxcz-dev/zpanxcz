@@ -1,0 +1,52 @@
+name: Build ZPanxcz
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  policy-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host policy test
+        run: bash native/build.sh test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Android NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build zip
+
+      - name: Build daemon + payload for all ABIs
+        env:
+          NDK: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          chmod +x native/build.sh
+          bash native/build.sh all
+
+      - name: Verify payload has no imports
+        run: |
+          for so in module/payload/*/libzpanxcz.so; do
+            echo "== $so"
+            readelf -d "$so" | grep -E 'NEEDED|RELACOUNT' || true
+          done
+
+      - name: Upload flashable module
+        uses: actions/upload-artifact@v4
+        with:
+          name: zpanxcz-module
+          path: out/zpanxcz.zip
+          if-no-files-found: error

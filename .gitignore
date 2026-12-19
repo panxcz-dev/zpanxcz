@@ -1,0 +1,7 @@
+out/
+module/bin/
+module/payload/
+build*/
+*.o
+*.so
+*.bin

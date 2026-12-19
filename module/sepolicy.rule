@@ -1,0 +1,21 @@
+# ZPanxcz - Magisk sepolicy additions (Magisk only; KernelSU/APatch ignore this file).
+#
+# The payload and module libs are read by zygote / pre-specialize children
+# before the SELinux domain transition. We deliberately reuse the label Magisk
+# already applies to /data/adb/modules (magisk_file) instead of inventing a
+# "zpanxcz_file" type, so a sepolicy dump does not reveal this module by name.
+#
+# The rules below must be validated on the target device: run
+#   dmesg | grep avc
+# after the first boot with ZPanxcz enabled and add any missing allow rule.
+#
+# Read access to the payload, config and zygisk/<abi>.so modules:
+allow zygote magisk_file dir { open read search getattr };
+allow zygote magisk_file file { open read getattr map execute execute_no_trans };
+
+# setns() into the clean mount namespace helper (helper runs in the domain of
+# the module scripts; on Magisk that is u:r:magisk:s0 / su). The namespace fd
+# is opened via /proc/<helper_pid>/ns/mnt.
+allow zygote magisk_file file { ioctl };
+allow zygote magisk process { getattr };
+allow zygote magisk fd use;
