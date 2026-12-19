@@ -32,12 +32,11 @@ fi
 TOOLCHAIN="$NDK/build/cmake/android.toolchain.cmake"
 [[ -f "$TOOLCHAIN" ]] || { echo "NDK toolchain not found: $TOOLCHAIN" >&2; exit 1; }
 
-# ABI dir name -> android abi + payload subdir
+# ABI dir name -> android abi + payload subdir.
+# Only 64-bit ABIs are supported by the current payload/injector.
 declare -A ABIS=(
     [arm64]="arm64-v8a"
-    [arm]="armeabi-v7a"
     [x86_64]="x86_64"
-    [x86]="x86"
 )
 
 build_one() {
@@ -65,11 +64,11 @@ build_one() {
 }
 
 if [[ "$MODE" == "all" ]]; then
-    for a in arm64 arm x86_64 x86; do build_one "$a"; done
+    for a in arm64 x86_64; do build_one "$a"; done
 elif [[ -n "${ABIS[$MODE]:-}" ]]; then
     build_one "$MODE"
 else
-    echo "usage: $0 [all|arm64|arm|x86_64|x86|test]" >&2
+    echo "usage: $0 [all|arm64|x86_64|test]  (32-bit ABIs are not supported yet)" >&2
     exit 2
 fi
 

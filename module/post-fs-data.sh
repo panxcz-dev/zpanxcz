@@ -26,13 +26,11 @@ chcon -R --reference="$REF" "$BASE" 2>/dev/null || chcon -R u:object_r:magisk_fi
 ABI=$(getprop ro.product.cpu.abi)
 case "$ABI" in
   arm64-v8a) ARCH=arm64 ;;
-  armeabi-v7a|armeabi) ARCH=arm ;;
   x86_64) ARCH=x86_64 ;;
-  x86) ARCH=x86 ;;
-  *) ARCH=arm64 ;;
-esac
-BIN="$MODDIR/bin/$ARCH/zpanxczd"
-[ -x "$BIN" ] || BIN="$MODDIR/bin/arm64/zpanxczd"
+  *) ARCH="" ;; # 32-bit-only devices are not supported yet
+ esac
+BIN=""
+[ -n "$ARCH" ] && BIN="$MODDIR/bin/$ARCH/zpanxczd"
 
 # Start the daemon as early as possible so it can attach to zygote before any
 # application process exists.

@@ -103,7 +103,9 @@ struct AllowBlock {
 };
 
 bool has_so(const std::string& dir) {
-    static const char* kAbis[] = {"arm64.so", "arm.so", "x86_64.so", "x86.so"};
+    // Official Zygisk module naming: zygisk/<android-abi>.so. Only 64-bit
+    // ABIs are supported by the current payload.
+    static const char* kAbis[] = {"arm64-v8a.so", "x86_64.so"};
     for (const char* abi : kAbis) {
         std::string p = dir + "/" + abi;
         struct stat st {};

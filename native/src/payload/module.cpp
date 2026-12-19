@@ -28,14 +28,15 @@ constexpr int kMaxLoaded = kMaxModules;
 constexpr int kMaxPltRegs = 128;
 constexpr int kMaxExempt = 32;
 
+// Official Zygisk module layout (zygisk-module-sample): the module library is
+// named after the Android ABI: zygisk/arm64-v8a.so, armeabi-v7a.so, x86.so,
+// x86_64.so. ZPanxcz currently ships 64-bit payloads only.
 #if defined(__aarch64__)
-constexpr const char* kAbiSo = "arm64.so";
-#elif defined(__arm__)
-constexpr const char* kAbiSo = "arm.so";
+constexpr const char* kAbiSo = "arm64-v8a.so";
 #elif defined(__x86_64__)
 constexpr const char* kAbiSo = "x86_64.so";
 #else
-constexpr const char* kAbiSo = "x86.so";
+#error "ZPanxcz payload: unsupported ABI (64-bit arm64-v8a/x86_64 only)"
 #endif
 
 struct ModuleSlot {

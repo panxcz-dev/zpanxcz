@@ -55,12 +55,15 @@ zpanxcz/
 ## Build
 
 Requirements: Android NDK r26+ (clang with `[[clang::musttail]]`), CMake 3.22+,
-Ninja, `zip`.
+Ninja, `zip`. Supported ABIs: `arm64-v8a` and `x86_64` (32-bit payloads are
+not implemented yet; 32-bit-only devices are skipped by the module scripts).
+Module libraries follow the official Zygisk layout:
+`<module>/zygisk/arm64-v8a.so` / `x86_64.so`.
 
 ```sh
 export NDK=/path/to/android-ndk-r26
 cd zpanxcz/native
-./build.sh all          # all four ABIs -> module/{bin,payload}/<abi>/, packages out/zpanxcz.zip
+./build.sh all          # arm64 + x86_64 -> module/{bin,payload}/<abi>/, packages out/zpanxcz.zip
 ./build.sh arm64        # one ABI
 ./build.sh test         # host g++ test of the policy core (no NDK needed)
 ```
@@ -84,6 +87,8 @@ be validated on a device:
   `fds_to_ignore` argument.
 - Per-Android-version JNI argv slot layouts cover AOSP 10–16 (`kForkLayout`,
   `kUspLayout`); new releases need a table row.
+- Only 64-bit ABIs (`arm64-v8a`, `x86_64`) are built; 32-bit zygote processes
+  (armeabi-v7a / x86) are not intercepted yet.
 - `sepolicy.rule` allow rules and the mount-namespace snapshot ordering
   relative to Magisk/KernelSU module mounts must be checked against
   `dmesg | grep avc` on each root solution.

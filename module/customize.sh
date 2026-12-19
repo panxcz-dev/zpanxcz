@@ -10,7 +10,7 @@ ui_print "- ZPanxcz: setting permissions"
 
 # Daemon and payload are root-only.
 chmod 0755 "$MODPATH/bin" 2>/dev/null
-for abi in arm64 arm x86_64 x86; do
+for abi in arm64 x86_64; do
   [ -d "$MODPATH/bin/$abi" ] && chmod 0755 "$MODPATH/bin/$abi" "$MODPATH/bin/$abi/zpanxczd"
   [ -d "$MODPATH/payload/$abi" ] && chmod 0755 "$MODPATH/payload/$abi" && \
       chmod 0644 "$MODPATH/payload/$abi/libzpanxcz.so"

@@ -213,19 +213,18 @@ bool find_lib_mapping(pid_t pid, const std::string& needle, MapRegion* out) {
     std::ifstream f("/proc/" + std::to_string(pid) + "/maps");
     std::string line;
     while (std::getline(f, line)) {
-        uint64_t s = 0, e = 0, off = 0;
+        unsigned long long s = 0, e = 0, off = 0, ino = 0;
         char perms[8] = {};
         char dev[16] = {};
-        unsigned long ino = 0;
         char path[512] = {};
-        if (std::sscanf(line.c_str(), "%lx-%lx %7s %lx %15s %lu %511[^\n]", &s, &e, perms,
+        if (std::sscanf(line.c_str(), "%llx-%llx %7s %llx %15s %llu %511[^\n]", &s, &e, perms,
                         &off, dev, &ino, path) < 7) {
             continue;
         }
         if (std::strstr(path, needle.c_str()) == nullptr) continue;
-        out->start = s;
-        out->end = e;
-        out->offset = off;
+        out->start = static_cast<uint64_t>(s);
+        out->end = static_cast<uint64_t>(e);
+        out->offset = static_cast<uint64_t>(off);
         out->path = path;
         return true;
     }

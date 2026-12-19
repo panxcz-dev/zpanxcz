@@ -7,13 +7,11 @@ BASE=/data/adb/zpanxcz
 
 case "$(getprop ro.product.cpu.abi)" in
   arm64-v8a) ARCH=arm64 ;;
-  armeabi-v7a|armeabi) ARCH=arm ;;
   x86_64) ARCH=x86_64 ;;
-  x86) ARCH=x86 ;;
-  *) ARCH=arm64 ;;
+  *) ARCH="" ;;
 esac
-BIN="$MODDIR/bin/$ARCH/zpanxczd"
-[ -x "$BIN" ] || BIN="$MODDIR/bin/arm64/zpanxczd"
+BIN=""
+[ -n "$ARCH" ] && BIN="$MODDIR/bin/$ARCH/zpanxczd"
 
 if [ -x "$BIN" ]; then
   if ! pgrep -f "zpanxczd daemon" >/dev/null 2>&1; then
