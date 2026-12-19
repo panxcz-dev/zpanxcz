@@ -7,7 +7,7 @@
 #   HOST_ONLY=1 ./build.sh test                  # run the policy test with host g++
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NATIVE="$ROOT/native"
 MODULE="$ROOT/module"
 OUT="$ROOT/out"
