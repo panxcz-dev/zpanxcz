@@ -53,11 +53,22 @@ build_one() {
     install -D -m 0755 "$bdir/zpanxczd" "$MODULE/bin/$name/zpanxczd"
     install -D -m 0644 "$bdir/libzpanxcz_payload.so" "$MODULE/payload/$name/libzpanxcz.so"
 
-    # Sanity: the payload must have no DT_NEEDED and exactly relative relocs.
+    # Sanity: the payload must have no DT_NEEDED and only relative relocs.
     local so="$MODULE/payload/$name/libzpanxcz.so"
-    if command -v llvm-readelf >/dev/null 2>&1; then
-        if llvm-readelf -d "$so" | grep -q NEEDED; then
+    local readelf_bin=""
+    if command -v readelf >/dev/null 2>&1; then
+        readelf_bin=readelf
+    elif [[ -n "${NDK:-}" ]]; then
+        readelf_bin="$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-readelf 2>/dev/null | head -1)"
+    fi
+    if [[ -n "$readelf_bin" ]]; then
+        if "$readelf_bin" -d "$so" | grep -q '(NEEDED)'; then
             echo "ERROR: payload for $name has DT_NEEDED imports" >&2
+            "$readelf_bin" -d "$so" | grep NEEDED >&2 || true
+            exit 1
+        fi
+        if "$readelf_bin" -r "$so" | grep -qE 'JUMP_SLOT|GLOB_DAT'; then
+            echo "ERROR: payload for $name has dynamic symbol relocations" >&2
             exit 1
         fi
     fi

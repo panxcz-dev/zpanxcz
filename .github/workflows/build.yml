@@ -39,9 +39,19 @@ jobs:
 
       - name: Verify payload has no imports
         run: |
+          set -euo pipefail
           for so in module/payload/*/libzpanxcz.so; do
             echo "== $so"
             readelf -d "$so" | grep -E 'NEEDED|RELACOUNT' || true
+            if readelf -d "$so" | grep -q '(NEEDED)'; then
+              echo "ERROR: $so has DT_NEEDED entries (payload must be freestanding)" >&2
+              exit 1
+            fi
+            if readelf -r "$so" | grep -qE 'JUMP_SLOT|GLOB_DAT'; then
+              echo "ERROR: $so has dynamic symbol relocations" >&2
+              exit 1
+            fi
+            readelf -h "$so" | grep -E 'Entry point|Type:'
           done
 
       - name: Upload flashable module

@@ -91,6 +91,7 @@ target_compile_options(zpanxcz_payload PRIVATE
 target_link_options(zpanxcz_payload PRIVATE
     -nostdlib
     -Wl,-shared
+    -Wl,--as-needed
     -Wl,-e,zpanxcz_payload_entry
     -Wl,--gc-sections
     -Wl,--build-id=none

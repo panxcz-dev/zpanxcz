@@ -74,6 +74,24 @@ Upload `out/zpanxcz.zip` in Magisk / KernelSU / APatch, reboot, then edit
 Build checks enforced by `build.sh`: the payload has no `DT_NEEDED` imports
 and is linked `-nostdlib` at vaddr 0 with an exported entry point.
 
+## Zygisk Next compatibility notes
+
+Checked against the upstream Zygisk Next repository and its official module
+sample (`5ec1cff/ZygiskNextModuleSample`) plus Magisk's `zygisk-module-sample`:
+
+- Classic Zygisk modules ship `zygisk/<android-abi>.so`
+  (`arm64-v8a.so`, `armeabi-v7a.so`, `x86.so`, `x86_64.so`). ZPanxcz's loader
+  and config compiler use exactly this naming (64-bit ABIs built today).
+- The installer follows the sample's conventions: refuses recovery installs,
+  checks `$ARCH`, and keeps only the matching ABI's daemon/payload.
+- Zygisk Next's extra `zn_modules.txt` / `zygisk_next_api.h` mechanism
+  (injecting into init-spawned services such as `adbd`) is a separate API
+  from the classic Zygisk ABI and is **not** implemented here. Classic Zygisk
+  modules and LSPosed are.
+- Upstream Zygisk Next source is no longer published (repository now carries
+  only the README and public API header), so this tree is an independent
+  implementation of the documented ABI.
+
 ## Status of this tree
 
 This repository is an implementation skeleton with complete core logic; the
