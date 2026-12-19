@@ -354,7 +354,7 @@ void unlink_link_map(uintptr_t base) {
     if (dbg_var == nullptr || *dbg_var == nullptr) return;
     struct r_debug* dbg = *dbg_var;
     for (struct link_map* lm = dbg->r_map; lm != nullptr; lm = lm->l_next) {
-        if (reinterpret_cast<uintptr_t>(lm->l_addr) == base) {
+        if (static_cast<uintptr_t>(lm->l_addr) == base) {
             // link_map nodes for dlopen'ed libraries live in the heap and are
             // owned by the linker; only unlink, never free.
             if (lm->l_prev != nullptr) lm->l_prev->l_next = lm->l_next;

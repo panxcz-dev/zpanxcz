@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include <dlfcn.h>
 #include <jni.h>
 #include <sys/socket.h>
 #include <sys/un.h>
